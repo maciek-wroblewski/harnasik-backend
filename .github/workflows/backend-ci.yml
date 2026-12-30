@@ -32,11 +32,14 @@ jobs:
       - name: Generate application key
         run: docker compose exec -T app php artisan key:generate --force
 
+      - name: Create test database
+        run: docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" harnasik_testing'
+
       - name: Run database migrations
-        run: docker compose exec -T app php artisan migrate --force
+        run: docker compose exec -T -e APP_ENV=testing -e DB_DATABASE=harnasik_testing app php artisan migrate --force
 
       - name: Run automated tests
-        run: docker compose exec -T app php artisan test
+        run: docker compose exec -T -e APP_ENV=testing -e DB_DATABASE=harnasik_testing app php artisan test
 
       - name: Stop Docker containers
         if: always()
