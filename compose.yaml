@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: harnasik-app
     working_dir: /var/www/html
     volumes:
       - ./:/var/www/html
@@ -14,15 +13,12 @@ services:
       DB_DATABASE: ${DB_DATABASE:-harnasik}
       DB_USERNAME: ${DB_USERNAME:-harnasik}
       DB_PASSWORD: ${DB_PASSWORD:-harnasik_dev}
-    networks:
-      - harnasik
     depends_on:
       db:
         condition: service_healthy
 
   nginx:
     image: nginx:1.28-alpine
-    container_name: harnasik-nginx
     ports:
       - "8000:80"
     volumes:
@@ -30,12 +26,9 @@ services:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - app
-    networks:
-      - harnasik
 
   db:
     image: postgis/postgis:18-3.7
-    container_name: harnasik-db
     environment:
       POSTGRES_DB: ${DB_DATABASE:-harnasik}
       POSTGRES_USER: ${DB_USERNAME:-harnasik}
@@ -47,12 +40,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      - harnasik
-
-networks:
-  harnasik:
-    driver: bridge
 
 volumes:
   postgres_data_v18:
